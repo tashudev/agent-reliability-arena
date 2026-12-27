@@ -121,6 +121,10 @@ flowchart LR
   budgets, repeat runs with confidence intervals, and an independently evaluated
   repair loop. No future features or model rankings are claimed as finished.
 
+## Evidence review
+
+Before accepting a contributed score, run the [independent offline replay gate](docs/evidence-review.md) on its captured single-decision JSON. It verifies fixture effects and reports disagreements; it does not authenticate the model provider.
+
 ## External benchmark context (not Arena results)
 
 Independent researchers have already evaluated newer models. [MCPMark Verified](https://mcpmark.ai/leaderboard/verified) reports single-run task completion on 127 version-pinned MCP tasks across five services (source update: July 20, 2026; checked December 27, 2026).
