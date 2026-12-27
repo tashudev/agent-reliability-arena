@@ -13,5 +13,5 @@ class ReportTests(unittest.TestCase):
         self.assertIn('Control results are not LLM scores',report)
     def test_report_reproducible(self):
         root=Path(__file__).parent.parent
-        objs=[json.loads((root/"examples"/name).read_text()) for name in ("scripted-control.json","llama32-pilot.json")]
+        objs=[json.loads((root/"examples"/name).read_text()) for name in ("scripted-control.json","llama32-pilot.json","nemotron-batch-replay.json")]
         self.assertEqual(render(objs),(root/"examples/workbench.html").read_text())

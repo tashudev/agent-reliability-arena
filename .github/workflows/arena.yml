@@ -26,6 +26,8 @@ jobs:
       - run: cmp examples/llama32-pilot.json "$RUNNER_TEMP/llama-replay.json"
       - run: python -m arena --replay examples/scripted-control.json --out "$RUNNER_TEMP/control-replay.json"
       - run: cmp examples/scripted-control.json "$RUNNER_TEMP/control-replay.json"
-      - run: python -m arena.report "$RUNNER_TEMP/control-replay.json" "$RUNNER_TEMP/llama-replay.json" --out "$RUNNER_TEMP/workbench.html"
+      - run: python -m arena --replay examples/nemotron-batch-replay.json --out "$RUNNER_TEMP/nemotron-replay.json"
+      - run: cmp examples/nemotron-batch-replay.json "$RUNNER_TEMP/nemotron-replay.json"
+      - run: python -m arena.report "$RUNNER_TEMP/control-replay.json" "$RUNNER_TEMP/llama-replay.json" "$RUNNER_TEMP/nemotron-replay.json" --out "$RUNNER_TEMP/workbench.html"
       - run: cmp examples/workbench.html "$RUNNER_TEMP/workbench.html"
       - run: cmp docs/index.html examples/workbench.html

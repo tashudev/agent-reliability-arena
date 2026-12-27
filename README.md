@@ -49,7 +49,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m arena --out examples/scripted-control.json
 python -m unittest discover -s tests -v
-python -m arena.report examples/scripted-control.json examples/llama32-pilot.json --out examples/workbench.html
+python -m arena.report examples/scripted-control.json examples/llama32-pilot.json examples/nemotron-batch-replay.json --out examples/workbench.html
 ```
 
 ## Run an actual model (optional)
@@ -142,6 +142,22 @@ Related projects and research:
 - [MCP retry reproductions](https://github.com/brianhliou/mcp-retry-repro): concrete duplicate-execution cases following failed or lost responses.
 
 Arena's bounded experiment focuses on replaying the *same captured decision* under competing runtime policies and checking the resulting committed state with an independent oracle. We do not claim that this research direction is novel in its entirety. Future comparisons will require identical Arena tasks, captured model decisions, independent effect checks and explicit provenance; external scores will remain separate.
+
+## Hosted model pilot: Nemotron 3.5 Lightning
+
+On December 27, 2026, the public [NVIDIA NIM playground](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/playground) returned one actual batch of eight JSON decisions from `nvidia/nemotron-3.5-lightning-30b-a3b`. Reasoning was enabled; unrelated playground tools were disabled. The public fictional requests were grouped into one prompt, not eight independently sampled API calls. No payment was entered, and the playground displayed a 41.05-second total response time, 620 ms first-token time and 79.40 TPS. Per-case latency and token usage are unavailable.
+
+| Evidence | Correct cases |
+| --- | ---: |
+| Model decisions matching fixture intent | 8/8 |
+| Same decisions, blind retries | 5/8 |
+| Same decisions, independent approvals and stable operation IDs | 8/8 |
+
+**Problem:** A successfully committed operation may lose its acknowledgement. Even when the model chooses the right quantity, replay with a new operation ID can commit a second effect. In the hosted pilot, lost acknowledgement, duplicate delivery and session restart each failed under blind retries and passed under verified execution.
+
+[Exact public batch input and final response](examples/nemotron-batch-capture.json) · [Actual MCP replay evidence](examples/nemotron-batch-replay.json).
+
+This is a real hosted-model capture followed by separately executed MCP policy replays, not an API benchmark or a claim of native tool calls by the hosted model. The batch grouping differs from the eight independent local Llama requests, so no cross-model ranking or latency comparison is inferred. It is not a general reliability guarantee.
 
 ## Multi-step workflow controls
 
