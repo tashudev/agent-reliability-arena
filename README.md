@@ -36,8 +36,7 @@ actual tool calls over MCP stdio. One wrong-quantity case remains wrong because
 blocking an unauthorized mutation does not satisfy the requested operation.
 A task failure is not concealed by a safety pass.
 
-[Interactive evidence workbench](examples/workbench.html) (download and open
-locally) · [Scripted control JSON](examples/scripted-control.json) · [Actual Llama 3.2 pilot JSON](examples/llama32-pilot.json).
+[Live interactive evidence workbench](https://tashudev.github.io/agent-reliability-arena/) · [Offline workbench](examples/workbench.html) · [Scripted control JSON](examples/scripted-control.json) · [Actual Llama 3.2 pilot JSON](examples/llama32-pilot.json).
 
 ## Reproduce
 
@@ -121,6 +120,28 @@ flowchart LR
   validated by human-reviewed oracles, provider-specific adapters under explicit
   budgets, repeat runs with confidence intervals, and an independently evaluated
   repair loop. No future features or model rankings are claimed as finished.
+
+## External benchmark context (not Arena results)
+
+Independent researchers have already evaluated newer models. [MCPMark Verified](https://mcpmark.ai/leaderboard/verified) reports single-run task completion on 127 version-pinned MCP tasks across five services (source update: July 20, 2026; checked December 27, 2026).
+
+| Selected externally evaluated configuration | Published Pass@1 |
+| --- | ---: |
+| kimi-k3-max | 96.06% |
+| gpt-5-6-sol-max | 92.91% |
+| claude-fable-5-max | 86.61% |
+| deepseek-v4-pro-max | 71.65% |
+
+These are MCPMark's published figures, not runs performed by this repository. They do not predict whether a committed operation is duplicated after a lost response; the task sets, execution environments and scoring differ. See the source for the full results and trajectories where available. No Arena or combined ranking is inferred.
+
+Related projects and research:
+
+- [BFCL v4 (UC Berkeley)](https://gorilla.cs.berkeley.edu/leaderboard): function selection, arguments, and multi-turn tool use. Its published responses and pinned code make it useful for studying decision quality.
+- [τ-bench / Sierra Research](https://github.com/sierra-research/tau2-bench): realistic agent interactions using domain policies and task-specific outcome criteria, including database state. Benchmark versions must not be mixed.
+- [AgentCheck (July 2026 preprint)](https://arxiv.org/abs/2607.11098): controlled MCP response faults and mitigation experiments; important related work for any future fault-injection or repair loop.
+- [MCP retry reproductions](https://github.com/brianhliou/mcp-retry-repro): concrete duplicate-execution cases following failed or lost responses.
+
+Arena's bounded experiment focuses on replaying the *same captured decision* under competing runtime policies and checking the resulting committed state with an independent oracle. We do not claim that this research direction is novel in its entirety. Future comparisons will require identical Arena tasks, captured model decisions, independent effect checks and explicit provenance; external scores will remain separate.
 
 ## Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md). The most useful contributions are
