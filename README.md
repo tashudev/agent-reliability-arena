@@ -1,2 +1,128 @@
-# agent-reliability-arena
-Reproducible agent reliability experiments over real MCP connections. Paired runtime policies, independent effect verification, and recorded model evidence.
+# Agent Reliability Arena
+
+[![Arena reproducibility](https://github.com/tashudev/agent-reliability-arena/actions/workflows/arena.yml/badge.svg)](https://github.com/tashudev/agent-reliability-arena/actions/workflows/arena.yml)
+
+Maintainer: [Harshit Shah](https://harshitshah.dev) · [@tashudev](https://github.com/tashudev)
+
+**Early experimental release (v0.2)** — built with AI assistance; no claim of production deployment, adoption, or broad model rankings.
+
+**Don't trust the reply. Verify the effect.**
+
+A research-oriented developer harness for separating model decisions from
+runtime safety. It connects to an actual local MCP server over stdio,
+executes identical captured tool decisions using two runtime policies,
+and checks committed fictional inventory in SQLite. No real external actions
+are ever performed by the reference experiment.
+
+## The first reproducible experiment
+
+A tool can return successfully, yet an agent may lose the response and repeat
+the action. A schema-valid call can also be the wrong action for the user's
+intent. These are documented concerns:
+[official MCP issue #3394](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3394)
+and [Microsoft Agent Framework issue #9204](https://github.com/microsoft/agent-framework/issues/9204).
+The arena is an independent test harness, not an official implementation or
+claim that these repositories remain vulnerable.
+
+| Execution policy | Correct final outcomes |
+| --- | ---: |
+| Blind retry (scripted control) | 3/8 |
+| Independent approval + stable operation ID (same scripted decisions) | 7/8 |
+| Llama 3.2 3B Q4_K_M — blind retry | 5/8 |
+| Llama 3.2 3B Q4_K_M — verified policy, same model decisions | 8/8 |
+
+**Outcome scores are not broad LLM accuracy.** Eight hand-authored synthetic cases, 16 paired runs per decision source, and
+actual tool calls over MCP stdio. One wrong-quantity case remains wrong because
+blocking an unauthorized mutation does not satisfy the requested operation.
+A task failure is not concealed by a safety pass.
+
+[Interactive evidence workbench](examples/workbench.html) (download and open
+locally) · [Scripted control JSON](examples/scripted-control.json) · [Actual Llama 3.2 pilot JSON](examples/llama32-pilot.json).
+
+## Reproduce
+
+Python 3.11+; use a virtualenv. No paid provider, credentials, or model download
+is needed for the control. Only the fixture server's temporary database is used.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m arena --out examples/scripted-control.json
+python -m unittest discover -s tests -v
+python -m arena.report examples/scripted-control.json --out examples/workbench.html
+```
+
+## Run an actual model (optional)
+
+Start an existing trusted local OpenAI-compatible endpoint or Ollama server on **127.0.0.1**. Installation or model downloads are not performed by the arena.
+The adapter makes eight bounded requests, max 64 requested completion tokens
+each, no retries or redirects. It captures exact model text, latency, token usage
+when reported, and errors. It never sends the independent approval fixture or
+connects to a paid or remote endpoint.
+
+```sh
+python -m arena --model YOUR_LOCAL_MODEL --port 18077 \
+  --model-provenance "model hash, quantization, runtime version" --out my-model.json
+python -m arena --replay my-model.json --out replay-model.json
+python -m arena.report examples/scripted-control.json my-model.json --out comparison.html
+```
+
+Add another local model by repeating the command with a new result file.
+Compare only the same fixture hash. One real local LLM pilot ran on an installed Llama 3.2 3B Q4_K_M model using the
+Ollama native API: 8/8 model decisions matched fixture intent, 74 generated completion
+tokens, and all 8 requests completed. Replaying these identical responses over MCP
+in the cloud produced 5/8 correct final outcomes under blind retries versus 8/8
+under verified execution. First request latency includes model load; latencies are
+recorded, not generalized. This small pilot is not a production or cross-model
+leaderboard. Paid Claude/GPT/Gemini adapters and adversarial/repair-agent loops
+are planned, not implemented or benchmarked.
+
+To re-execute the captured Llama decisions without loading a model:
+
+```sh
+python -m arena --replay examples/llama32-pilot.json --out replay-model.json
+python -m arena.report examples/scripted-control.json replay-model.json --out comparison.html
+```
+
+To make fresh local inference requests on an already running Ollama endpoint:
+
+```sh
+python -m arena --backend ollama --model llama3.2:3b --port 11434 --timeout 120 \
+  --model-provenance "actual model digest and runtime version" --out my-model.json
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[Model or scripted control] --> C[Capture decision once]
+  C --> B[Blind retry policy]
+  C --> V[Independent approval and stable operation ID]
+  B --> F[MCP fixture server over stdio]
+  V --> F
+  F --> DB[Isolated SQLite ledger]
+  DB --> O[Independent effect oracle]
+  O --> R[JSON evidence + interactive report]
+```
+
+- Model intent and eventual effect correctness are separate measurements.
+- The harness discards a received response for the lost-reply case. This is a
+  controlled application-layer fault, not a claim to reproduce every network issue.
+- The restart case ends the actual MCP server session then reconnects to the same
+  SQLite file. It does not claim to kill the server at a commit boundary.
+- This is a one-decision benchmark, not general autonomous-agent evaluation.
+- Model outputs cannot set approval or operation IDs. State is inspected
+  independently. Failed transport requests do not count as successes.
+- The code runs a fixed trusted fixture server only. It is not a sandbox for
+  untrusted code, a production agent framework, or a distributed exactly-once
+  guarantee. Never configure real payments, messaging, production APIs or data.
+- Future work: policy-independent multi-turn traces, adversarial scenario generation
+  validated by human-reviewed oracles, provider-specific adapters under explicit
+  budgets, repeat runs with confidence intervals, and an independently evaluated
+  repair loop. No future features or model rankings are claimed as finished.
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). The most useful contributions are
+reproducible new failure cases with an explicit expected state and narrow tests.
+Please do not use customer records, credentials or production endpoints.
