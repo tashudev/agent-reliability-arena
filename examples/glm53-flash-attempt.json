@@ -1,0 +1,20 @@
+{
+  "provider": "NVIDIA-hosted trial playground",
+  "model": "z-ai/glm-5-3-flash",
+  "url": "https://build.nvidia.com/z-ai/glm-5-3-flash/playground",
+  "captured_date": "2026-12-27",
+  "prompt_reference": "nemotron-batch-capture.json#prompt",
+  "method": "same one-batch public fictional prompt as Nemotron; reasoning enabled; unrelated tools disabled",
+  "status": "cancelled_no_response",
+  "observed": [
+    "request accepted",
+    "Preparing response repeatedly displayed",
+    "operator cancelled",
+    "No response was generated."
+  ],
+  "raw_final_response": null,
+  "score": null,
+  "replay": null,
+  "elapsed_seconds": null,
+  "note": "No exact request latency or token usage exposed; no payment entered. The failed trial is not a model quality score."
+}

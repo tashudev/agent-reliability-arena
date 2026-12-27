@@ -178,6 +178,9 @@ On December 27, 2026, the public [NVIDIA NIM playground](https://build.nvidia.co
 
 This is a real hosted-model capture followed by separately executed MCP policy replays, not an API benchmark or a claim of native tool calls by the hosted model. The batch grouping differs from the eight independent local Llama requests, so no cross-model ranking or latency comparison is inferred. It is not a general reliability guarantee.
 
+
+**Unscored hosted attempt:** [GLM 5.3 Flash attempt record](examples/glm53-flash-attempt.json) — the NVIDIA playground accepted the same public fictional batch, stayed at “Preparing response”, and was cancelled without a final answer. No score or replay is assigned. This records availability of the trial session, not the quality of the model.
+
 ## Multi-step workflow controls
 
 The new workflow suite exercises eight scripted sequences across both policies (16 paired executions). It compares the order of independently recorded reservation quantities as well as final stock, effect count, and receipt count. Every execution uses a fresh temporary database and the trusted MCP fixture. No additional model inference is claimed.
