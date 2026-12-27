@@ -14,6 +14,25 @@ executes identical captured tool decisions using two runtime policies,
 and checks committed fictional inventory in SQLite. No real external actions
 are ever performed by the reference experiment.
 
+## Start here: reproduce a failure
+
+[Explore the live workbench](https://tashudev.github.io/agent-reliability-arena/) in your browser. It displays recorded evidence; it does not call a model or touch external accounts.
+
+For an isolated hands-on review on Python 3.11 or 3.12 (no API key or GPU):
+
+```sh
+git clone https://github.com/tashudev/agent-reliability-arena.git
+cd agent-reliability-arena
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m arena --out /tmp/arena-control.json
+```
+
+The scripted control should report 3/8 correct final outcomes for blind retries and 7/8 for verified execution. Select `lost-ack` in the evidence workbench to inspect the two committed effects versus one. The verified policy still fails one case; blocking a wrong action does not finish the user's task.
+
+**Want to help?** Read the [contributor guide](CONTRIBUTING.md) for three small, concrete validation tasks. Use [Issues](https://github.com/tashudev/agent-reliability-arena/issues) or [Discussions](https://github.com/tashudev/agent-reliability-arena/discussions) for reproducible failures, independent review, or benchmark feedback. This repository is a public review preview; a software reuse license has not been selected.
+
 ## The first reproducible experiment
 
 A tool can return successfully, yet an agent may lose the response and repeat

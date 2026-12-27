@@ -1,0 +1,33 @@
+name: Reproducible failure
+description: Report a verified failure using an isolated synthetic fixture
+title: "[Failure] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use only fictional or public test data. Do not include credentials, private traces or production endpoints."
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Exact command, fixture hash, Python and MCP SDK versions, and fault sequence.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected committed effects
+      description: What should the independent state oracle observe?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed committed effects
+      description: Include raw effect counts and sanitized trace; state whether execution was blind or verified.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Limitations
+      description: What did you not test? Is this an existing known issue?

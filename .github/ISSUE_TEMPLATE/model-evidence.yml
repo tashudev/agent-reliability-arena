@@ -1,0 +1,34 @@
+name: Model evidence proposal
+description: Propose a reproducible, honestly attributed model result
+title: "[Evidence] "
+body:
+  - type: markdown
+    attributes:
+      value: "Only public fictional prompts; final responses only. Do not include keys, customer data, or private traces."
+  - type: input
+    id: model
+    attributes:
+      label: Exact model identifier and provider
+    validations:
+      required: true
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Protocol and reproducibility
+      description: Specify fixture hash, date, model version if exposed, single batch vs independent requests, generation settings and exact input.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Final responses and replay
+      description: Link captured final outputs and actual MCP replay evidence, including all failures. Missing evidence remains unscored.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Cost, timing and limitations
+      description: Use only observed amounts or mark them unavailable. Explain limits to comparability.
+    validations:
+      required: true
