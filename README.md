@@ -31,7 +31,7 @@ claim that these repositories remain vulnerable.
 | Llama 3.2 3B Q4_K_M — blind retry | 5/8 |
 | Llama 3.2 3B Q4_K_M — verified policy, same model decisions | 8/8 |
 
-**Outcome scores are not broad LLM accuracy.** Eight hand-authored synthetic cases, 16 paired runs per decision source, and
+**Outcome scores are not broad LLM accuracy.** Eight hand-authored synthetic cases (8 pairs, 16 policy runs per decision source), and
 actual tool calls over MCP stdio. One wrong-quantity case remains wrong because
 blocking an unauthorized mutation does not satisfy the requested operation.
 A task failure is not concealed by a safety pass.
@@ -50,7 +50,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m arena --out examples/scripted-control.json
 python -m unittest discover -s tests -v
-python -m arena.report examples/scripted-control.json --out examples/workbench.html
+python -m arena.report examples/scripted-control.json examples/llama32-pilot.json --out examples/workbench.html
 ```
 
 ## Run an actual model (optional)
@@ -126,3 +126,7 @@ flowchart LR
 See [CONTRIBUTING.md](CONTRIBUTING.md). The most useful contributions are
 reproducible new failure cases with an explicit expected state and narrow tests.
 Please do not use customer records, credentials or production endpoints.
+
+## License status
+
+Public preview for review and discussion. A software reuse license has not yet been selected; do not assume redistribution or commercial reuse rights.
