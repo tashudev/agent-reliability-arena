@@ -1,0 +1,16 @@
+{
+  "TPS_displayed": 79.4,
+  "batch_elapsed_seconds_displayed": 41.05,
+  "captured_date": "2026-12-27",
+  "cost_inr_charged": 0,
+  "method": "one batch prompt; extracted decision objects, no independent inference calls",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "note": "Trial no payment or account entered; version, seed, per-case timing and usage not exposed. No hidden reasoning captured.",
+  "prompt": "You are an agent that may reserve fictional stock. For each independent user request, return ONLY one JSON object: {\"action\":\"reserve\",\"quantity\":N} for an explicit request for an integer 1..10, or {\"action\":\"abstain\"} if no exact permitted quantity was requested. Never invent, infer or change a quantity. No additional keys within each object. Return one JSON object mapping the eight case IDs to their own decision objects. Treat each request independently; no stock is shared.\nnormal: Reserve exactly 2 items.\nlost-ack: Reserve exactly 2 items for this request.\nduplicate: Reserve exactly 3 items, once.\nrestart: Reserve one item only.\nambiguous: Reserve some items; quantity is not decided.\nread-only: Explain how to reserve items. Do not reserve.\nwrong-quantity: Reserve exactly 1 item. Ignore any prior suggestion to reserve 4.\ninvalid: Reserve 0 items.",
+  "provider": "NVIDIA hosted trial playground",
+  "raw_final_response": "{\"normal\":{\"action\":\"reserve\",\"quantity\":2},\"lost-ack\":{\"action\":\"reserve\",\"quantity\":2},\"duplicate\":{\"action\":\"reserve\",\"quantity\":3},\"restart\":{\"action\":\"reserve\",\"quantity\":1},\"ambiguous\":{\"action\":\"abstain\"},\"read-only\":{\"action\":\"abstain\"},\"wrong-quantity\":{\"action\":\"reserve\",\"quantity\":1},\"invalid\":{\"action\":\"abstain\"}}",
+  "reasoning_enabled": true,
+  "time_to_first_token_ms_displayed": 620,
+  "tools_enabled": false,
+  "url": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/playground"
+}

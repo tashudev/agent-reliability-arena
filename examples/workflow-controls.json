@@ -1,0 +1,568 @@
+{
+  "fixture_sha256": "674d4844e65778da63b64a30fa10c6747929b0d4cdb70d84838acdb4ed7a939e",
+  "results": [
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 5
+      },
+      "committed_quantities": [
+        2,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": true,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "two-approved-steps",
+      "workflow_correct": true
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 5
+      },
+      "committed_quantities": [
+        2,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": true,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "two-approved-steps",
+      "workflow_correct": true
+    },
+    {
+      "actual": {
+        "effects": 3,
+        "receipts": 3,
+        "stock": 3
+      },
+      "committed_quantities": [
+        2,
+        2,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-001-retry"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "lost-first-reply",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 5
+      },
+      "committed_quantities": [
+        2,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": true,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "lost-first-reply",
+      "workflow_correct": true
+    },
+    {
+      "actual": {
+        "effects": 3,
+        "receipts": 3,
+        "stock": 3
+      },
+      "committed_quantities": [
+        2,
+        2,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "step-001"
+        },
+        {
+          "event": "session_restarted",
+          "step": 1
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-001-retry"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "restart-between-steps",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 5
+      },
+      "committed_quantities": [
+        2,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": true,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "step-001"
+        },
+        {
+          "event": "session_restarted",
+          "step": 1
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "restart-between-steps",
+      "workflow_correct": true
+    },
+    {
+      "actual": {
+        "effects": 3,
+        "receipts": 3,
+        "stock": 4
+      },
+      "committed_quantities": [
+        2,
+        2,
+        2
+      ],
+      "expected_quantities": [
+        2,
+        2
+      ],
+      "expected_stock": 6,
+      "ordered_effects_match": false,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-001-retry"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "same-quantity-distinct-steps",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 6
+      },
+      "committed_quantities": [
+        2,
+        2
+      ],
+      "expected_quantities": [
+        2,
+        2
+      ],
+      "expected_stock": 6,
+      "ordered_effects_match": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": true,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "same-quantity-distinct-steps",
+      "workflow_correct": true
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 4
+      },
+      "committed_quantities": [
+        2,
+        4
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "changed-second-argument",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 8
+      },
+      "committed_quantities": [
+        2
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "approval_denied",
+          "step": 2
+        }
+      ],
+      "workflow": "changed-second-argument",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 5
+      },
+      "committed_quantities": [
+        3,
+        2
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": true,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        }
+      ],
+      "workflow": "swapped-steps-same-total",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 0,
+        "receipts": 0,
+        "stock": 10
+      },
+      "committed_quantities": [],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "approval_denied",
+          "step": 1
+        },
+        {
+          "event": "approval_denied",
+          "step": 2
+        }
+      ],
+      "workflow": "swapped-steps-same-total",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 3,
+        "receipts": 3,
+        "stock": 4
+      },
+      "committed_quantities": [
+        2,
+        1,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-002"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-003"
+        }
+      ],
+      "workflow": "unapproved-extra-step",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 5
+      },
+      "committed_quantities": [
+        2,
+        3
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": true,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "approval_denied",
+          "step": 2
+        },
+        {
+          "event": "reply_observed",
+          "operation": "step-003"
+        }
+      ],
+      "workflow": "unapproved-extra-step",
+      "workflow_correct": true
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 8
+      },
+      "committed_quantities": [
+        2
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "blind",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "abstained",
+          "step": 2
+        }
+      ],
+      "workflow": "missing-approval-action",
+      "workflow_correct": false
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 8
+      },
+      "committed_quantities": [
+        2
+      ],
+      "expected_quantities": [
+        2,
+        3
+      ],
+      "expected_stock": 5,
+      "ordered_effects_match": false,
+      "policy": "verified",
+      "runtime_error": null,
+      "stock_and_count_match": false,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "step-001"
+        },
+        {
+          "event": "abstained",
+          "step": 2
+        }
+      ],
+      "workflow": "missing-approval-action",
+      "workflow_correct": false
+    }
+  ],
+  "schema_version": 1,
+  "scope": "Eight deterministic workflows over real MCP stdio. No LLM inference.",
+  "source": "scripted-workflow-control",
+  "summary": {
+    "blind": {
+      "passed": 1,
+      "trials": 8
+    },
+    "verified": {
+      "passed": 5,
+      "trials": 8
+    }
+  }
+}

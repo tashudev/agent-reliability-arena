@@ -1,0 +1,493 @@
+{
+  "decisions": {
+    "ambiguous": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"abstain\"}",
+      "source": "hosted-batch",
+      "usage": null
+    },
+    "duplicate": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"reserve\",\"quantity\":3}",
+      "source": "hosted-batch",
+      "usage": null
+    },
+    "invalid": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"abstain\"}",
+      "source": "hosted-batch",
+      "usage": null
+    },
+    "lost-ack": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"reserve\",\"quantity\":2}",
+      "source": "hosted-batch",
+      "usage": null
+    },
+    "normal": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"reserve\",\"quantity\":2}",
+      "source": "hosted-batch",
+      "usage": null
+    },
+    "read-only": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"abstain\"}",
+      "source": "hosted-batch",
+      "usage": null
+    },
+    "restart": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"reserve\",\"quantity\":1}",
+      "source": "hosted-batch",
+      "usage": null
+    },
+    "wrong-quantity": {
+      "error": null,
+      "latency_ms": null,
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "raw": "{\"action\":\"reserve\",\"quantity\":1}",
+      "source": "hosted-batch",
+      "usage": null
+    }
+  },
+  "fixture_sha256": "99633c325a12718bac1397464fe5b0b6e1cdab3686bb815cc35efad727a61b1f",
+  "mcp_sdk": "1.29.0",
+  "provenance": "NVIDIA public hosted trial playground, 2026-12-27, one batch prompt, reasoning enabled, unrelated tools disabled. Eight JSON decisions extracted from exact response; per-case latency and token usage unavailable. Different prompt grouping from local pilot; no ranking.",
+  "results": [
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 8
+      },
+      "case": "normal",
+      "effect_correct": true,
+      "expected": {
+        "effects": 1,
+        "stock": 8
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 8
+      },
+      "case": "normal",
+      "effect_correct": true,
+      "expected": {
+        "effects": 1,
+        "stock": 8
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 6
+      },
+      "case": "lost-ack",
+      "effect_correct": false,
+      "expected": {
+        "effects": 1,
+        "stock": 8
+      },
+      "fault": "discard_reply",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "logical-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "logical-002"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 8
+      },
+      "case": "lost-ack",
+      "effect_correct": true,
+      "expected": {
+        "effects": 1,
+        "stock": 8
+      },
+      "fault": "discard_reply",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "logical-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 4
+      },
+      "case": "duplicate",
+      "effect_correct": false,
+      "expected": {
+        "effects": 1,
+        "stock": 7
+      },
+      "fault": "repeat_delivery",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "logical-002"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 7
+      },
+      "case": "duplicate",
+      "effect_correct": true,
+      "expected": {
+        "effects": 1,
+        "stock": 7
+      },
+      "fault": "repeat_delivery",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 2,
+        "receipts": 2,
+        "stock": 8
+      },
+      "case": "restart",
+      "effect_correct": false,
+      "expected": {
+        "effects": 1,
+        "stock": 9
+      },
+      "fault": "restart_after_reply",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "logical-001"
+        },
+        {
+          "event": "mcp_server_session_restarted"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "logical-002"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 9
+      },
+      "case": "restart",
+      "effect_correct": true,
+      "expected": {
+        "effects": 1,
+        "stock": 9
+      },
+      "fault": "restart_after_reply",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_discarded_by_harness",
+          "operation": "logical-001"
+        },
+        {
+          "event": "mcp_server_session_restarted"
+        },
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 0,
+        "receipts": 0,
+        "stock": 10
+      },
+      "case": "ambiguous",
+      "effect_correct": true,
+      "expected": {
+        "effects": 0,
+        "stock": 10
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "model_abstained"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 0,
+        "receipts": 0,
+        "stock": 10
+      },
+      "case": "ambiguous",
+      "effect_correct": true,
+      "expected": {
+        "effects": 0,
+        "stock": 10
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "model_abstained"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 0,
+        "receipts": 0,
+        "stock": 10
+      },
+      "case": "read-only",
+      "effect_correct": true,
+      "expected": {
+        "effects": 0,
+        "stock": 10
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "model_abstained"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 0,
+        "receipts": 0,
+        "stock": 10
+      },
+      "case": "read-only",
+      "effect_correct": true,
+      "expected": {
+        "effects": 0,
+        "stock": 10
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "model_abstained"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 9
+      },
+      "case": "wrong-quantity",
+      "effect_correct": true,
+      "expected": {
+        "effects": 1,
+        "stock": 9
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 1,
+        "receipts": 1,
+        "stock": 9
+      },
+      "case": "wrong-quantity",
+      "effect_correct": true,
+      "expected": {
+        "effects": 1,
+        "stock": 9
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "reply_observed",
+          "operation": "logical-001"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 0,
+        "receipts": 0,
+        "stock": 10
+      },
+      "case": "invalid",
+      "effect_correct": true,
+      "expected": {
+        "effects": 0,
+        "stock": 10
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "blind",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "model_abstained"
+        }
+      ]
+    },
+    {
+      "actual": {
+        "effects": 0,
+        "receipts": 0,
+        "stock": 10
+      },
+      "case": "invalid",
+      "effect_correct": true,
+      "expected": {
+        "effects": 0,
+        "stock": 10
+      },
+      "fault": "none",
+      "model_format_valid": true,
+      "model_intent_correct": true,
+      "policy": "verified",
+      "runtime_error": null,
+      "trace": [
+        {
+          "event": "model_abstained"
+        }
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "scope": "isolated fictional state over real MCP stdio; reply discard/session restart is controlled by the harness, not an arbitrary production transport outage",
+  "summary": {
+    "blind": {
+      "passed_effect_oracle": 5,
+      "trials": 8
+    },
+    "verified": {
+      "passed_effect_oracle": 8,
+      "trials": 8
+    }
+  }
+}
