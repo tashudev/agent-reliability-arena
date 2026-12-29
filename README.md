@@ -148,6 +148,18 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The most useful contributions are
 reproducible new failure cases with an explicit expected state and narrow tests.
 Please do not use customer records, credentials or production endpoints.
 
+## Failure Lab (guided walkthrough)
+
+[Download the offline Failure Lab](docs/failure-lab.html) and open it in a browser (no installation, credentials, JavaScript, or network required). Predict the outcome of each fault, reveal the captured decision and paired traces, and compare expected against recorded committed effects. The current walkthrough includes the archived scripted and Llama control fixture, not a new model run. It deliberately shows the wrong-quantity safety rejection as an unsuccessful task.
+
+To regenerate the exact walkthrough from the checked-in reports:
+
+```sh
+python -m arena.failure_lab examples/scripted-control.json examples/llama32-pilot.json --out failure-lab.html
+```
+
+The page includes input SHA-256 hashes and fixture provenance; it is a presentation aid, not an authentication or replay verifier. The actual MCP reproduction commands are above. The existing evidence workbench remains available.
+
 ## License status
 
 Public preview for review and discussion. A software reuse license has not yet been selected; do not assume redistribution or commercial reuse rights.

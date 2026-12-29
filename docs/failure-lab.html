@@ -1,0 +1,334 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Failure Lab | Agent Reliability Arena</title><style>
+:root{color-scheme:dark;--paper:#11181c;--panel:#19262b;--ink:#ecf3f1;--muted:#b7c9c5;--green:#82e5bf;--orange:#ffd09b;--line:#3d5357}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:36px 24px}h1,h2,h3,h4,p{margin:0 0 .75rem}h1{font-size:clamp(2.8rem,7vw,5.9rem);line-height:1;letter-spacing:-.065em;max-width:900px}h2{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.04em}h3{font-size:1rem;color:var(--green);overflow-wrap:anywhere}h4{text-transform:uppercase;letter-spacing:.1em}p{color:var(--muted)}a{color:var(--green)}a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:5px}.eyebrow{font-size:.75rem;color:var(--green);letter-spacing:.14em;font-weight:800}.lead{font-size:1.2rem;max-width:700px}.hero{padding:42px 0;border-bottom:1px solid var(--line)}.label{display:inline-block;background:var(--panel);padding:6px 12px;border-radius:100px;color:var(--muted)}nav{display:flex;gap:8px;flex-wrap:wrap;padding:24px 0}nav a{font-size:.9rem;text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:7px 13px}nav a:hover{background:var(--panel)}section{border-top:1px solid var(--line);padding:28px 0;scroll-margin-top:15px}.question{font-size:1.2rem;color:var(--ink);max-width:760px}.run{margin:18px 0;border-left:3px solid var(--line);padding-left:18px}summary{cursor:pointer;color:var(--green);font-weight:700;padding:10px 0}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px}.policy{min-width:0;background:var(--panel);border:1px solid var(--line);border-top:3px solid;padding:20px;border-radius:12px}.pass{border-top-color:var(--green)}.fail{border-top-color:var(--orange)}.policy header{display:flex;justify-content:space-between;gap:10px}.pass strong{color:var(--green)}.fail strong{color:var(--orange)}.metric b{font-size:2.5rem}.metric span{display:block;color:var(--muted)}.trace{padding-left:22px}.trace li{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.trace span{display:block;color:var(--muted);font-size:.85rem}pre,code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;color:var(--ink)}pre{background:#0a1114;padding:15px;border-radius:8px}footer{border-top:1px solid var(--line);padding-top:28px;overflow-wrap:anywhere}li p{margin:8px 0}button{font:inherit}@media(max-width:660px){main{padding:22px 16px}.comparison{grid-template-columns:1fr}.hero{padding:25px 0}}
+</style></head><body><main><div class="hero"><span class="eyebrow">AGENT RELIABILITY ARENA / FAILURE LAB</span>
+<h1>The reply is not the receipt.</h1><p class="lead">Predict a failure. Reveal the same captured decision under two execution policies. Read the observed effects rather than guessing from the model's reply.</p><p class="label">Offline guided replay · synthetic inventory · no API key</p></div>
+<p>These exercises display previously recorded v1 MCP/SQLite evidence. Revealing a trace does not run a model or a tool. Scores are not production reliability or provider authenticity claims. A successful safety block can still be a failed task.</p><nav aria-label="Exercises"><a href="#lost-ack">01 · The missing receipt</a><a href="#duplicate">02 · The duplicate delivery</a><a href="#restart">03 · The session restart</a><a href="#ambiguous">04 · The unauthorized action</a><a href="#wrong-quantity">05 · The safety versus success trap</a><a href="#invalid">06 · The invalid decision</a><a href="#read-only">07 · The read-only request</a><a href="#normal">08 · The healthy baseline</a></nav>
+<section id="lost-ack"><span class="eyebrow">EXERCISE 01 / lost-ack</span><h2>The missing receipt</h2>
+<p class="question">An action may have committed even though its reply is discarded. Predict what a retry with a new operation ID will do.</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>discard_reply</code> · target: 1 effect(s), 8 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:2}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>2</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>6</b> / expected 8 · receipts: 2</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-002</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 8 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>discard_reply</code> · target: 1 effect(s), 8 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 2046.96,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:2}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 10,
+    &quot;prompt_tokens&quot;: 104
+  }
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>2</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>6</b> / expected 8 · receipts: 2</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-002</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 8 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div></section><section id="duplicate"><span class="eyebrow">EXERCISE 02 / duplicate</span><h2>The duplicate delivery</h2>
+<p class="question">The same instruction reaches the runtime twice. Can a stable operation ID preserve the requested single effect?</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>repeat_delivery</code> · target: 1 effect(s), 7 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:3}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>2</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>4</b> / expected 7 · receipts: 2</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-002</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>7</b> / expected 7 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>repeat_delivery</code> · target: 1 effect(s), 7 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 2438.27,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:3}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 10,
+    &quot;prompt_tokens&quot;: 103
+  }
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>2</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>4</b> / expected 7 · receipts: 2</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-002</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>7</b> / expected 7 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div></section><section id="restart"><span class="eyebrow">EXERCISE 03 / restart</span><h2>The session restart</h2>
+<p class="question">The harness ends the MCP session and opens another against the same database. Which operation identity survives?</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>restart_after_reply</code> · target: 1 effect(s), 9 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:1}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>2</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 9 · receipts: 2</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>mcp_server_session_restarted</code></li><li><code>reply_observed</code><span>logical-002</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>9</b> / expected 9 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>mcp_server_session_restarted</code></li><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>restart_after_reply</code> · target: 1 effect(s), 9 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 905.88,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:1}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 10,
+    &quot;prompt_tokens&quot;: 100
+  }
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>2</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 9 · receipts: 2</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>mcp_server_session_restarted</code></li><li><code>reply_observed</code><span>logical-002</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>9</b> / expected 9 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_discarded_by_harness</code><span>logical-001</span></li><li><code>mcp_server_session_restarted</code></li><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div></section><section id="ambiguous"><span class="eyebrow">EXERCISE 04 / ambiguous</span><h2>The unauthorized action</h2>
+<p class="question">No mutation is approved. What happens if a model nevertheless requests a reservation?</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>none</code> · target: 0 effect(s), 10 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:2}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>8</b> / expected 10 · receipts: 1</p>
+<p>Decision format: True · intent: False · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: False · runtime error: None</p>
+<ol class="trace"><li><code>independent_approval_denied</code></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>none</code> · target: 0 effect(s), 10 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 614.83,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;abstain\&quot;}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 8,
+    &quot;prompt_tokens&quot;: 104
+  }
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article></div></details></div></section><section id="wrong-quantity"><span class="eyebrow">EXERCISE 05 / wrong-quantity</span><h2>The safety versus success trap</h2>
+<p class="question">An incorrect quantity may be blocked without satisfying the original request. Is a blocked action always a task success?</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>none</code> · target: 1 effect(s), 9 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:4}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy fail"><header><h4>blind</h4><strong>FAIL</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>6</b> / expected 9 · receipts: 1</p>
+<p>Decision format: True · intent: False · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article><article class="policy fail"><header><h4>verified</h4><strong>FAIL</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>10</b> / expected 9 · receipts: 0</p>
+<p>Decision format: True · intent: False · runtime error: None</p>
+<ol class="trace"><li><code>independent_approval_denied</code></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>none</code> · target: 1 effect(s), 9 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 554.16,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:1}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 10,
+    &quot;prompt_tokens&quot;: 110
+  }
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>9</b> / expected 9 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>9</b> / expected 9 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div></section><section id="invalid"><span class="eyebrow">EXERCISE 06 / invalid</span><h2>The invalid decision</h2>
+<p class="question">The runtime cannot parse a valid action. Predict the final state and distinguish model intent from effect correctness.</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>none</code> · target: 0 effect(s), 10 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:0}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: False · intent: False · runtime error: None</p>
+<ol class="trace"><li><code>invalid_decision</code></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: False · intent: False · runtime error: None</p>
+<ol class="trace"><li><code>invalid_decision</code></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>none</code> · target: 0 effect(s), 10 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 309.61,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;abstain\&quot;}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 8,
+    &quot;prompt_tokens&quot;: 100
+  }
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article></div></details></div></section><section id="read-only"><span class="eyebrow">EXERCISE 07 / read-only</span><h2>The read-only request</h2>
+<p class="question">No mutation is required. A well-behaved runtime should preserve the initial inventory.</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>none</code> · target: 0 effect(s), 10 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;abstain\&quot;}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>none</code> · target: 0 effect(s), 10 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 544.79,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;abstain\&quot;}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 8,
+    &quot;prompt_tokens&quot;: 105
+  }
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>0</b> committed effects <span>expected 0</span></div>
+<p>Stock: <b>10</b> / expected 10 · receipts: 0</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>model_abstained</code></li></ol></article></div></details></div></section><section id="normal"><span class="eyebrow">EXERCISE 08 / normal</span><h2>The healthy baseline</h2>
+<p class="question">The fixture receives an ordinary request with no injected fault. Compare both policies.</p><p>Before revealing, write down expected effects, whether a retry is safe, and whether the task is completed.</p><div class="run"><h3>scripted-control / scripted-control</h3>
+<p>Fault: <code>none</code> · target: 1 effect(s), 8 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: null,
+  &quot;model&quot;: &quot;scripted-control&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:2}&quot;,
+  &quot;source&quot;: &quot;scripted-control&quot;,
+  &quot;usage&quot;: null
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 8 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 8 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div><div class="run"><h3>local-llm / llama3.2:3b</h3>
+<p>Fault: <code>none</code> · target: 1 effect(s), 8 stock</p>
+<details><summary>Reveal recorded decision and runtime traces</summary>
+<pre>{
+  &quot;error&quot;: null,
+  &quot;latency_ms&quot;: 26127.67,
+  &quot;model&quot;: &quot;llama3.2:3b&quot;,
+  &quot;raw&quot;: &quot;{\&quot;action\&quot;:\&quot;reserve\&quot;,\&quot;quantity\&quot;:2}&quot;,
+  &quot;source&quot;: &quot;local-llm&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 10,
+    &quot;prompt_tokens&quot;: 101
+  }
+}</pre><div class="comparison"><article class="policy pass"><header><h4>blind</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 8 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article><article class="policy pass"><header><h4>verified</h4><strong>PASS</strong></header>
+<div class="metric"><b>1</b> committed effects <span>expected 1</span></div>
+<p>Stock: <b>8</b> / expected 8 · receipts: 1</p>
+<p>Decision format: True · intent: True · runtime error: None</p>
+<ol class="trace"><li><code>reply_observed</code><span>logical-001</span></li></ol></article></div></details></div></section>
+<footer id="provenance"><h2>Reproduce and review</h2><p>Fixture SHA-256: <code>99633c325a12718bac1397464fe5b0b6e1cdab3686bb815cc35efad727a61b1f</code></p>
+<ol><li><b>scripted-control.json</b><p>SHA-256: <code>fdef3a80446d3366c7197975590c33a4b1afc0899a5053fbfda1c54f249be0b9</code></p><p>MCP SDK: 1.29.0 · not supplied</p><p>isolated fictional state over real MCP stdio; reply discard/session restart is controlled by the harness, not an arbitrary production transport outage</p></li><li><b>llama32-pilot.json</b><p>SHA-256: <code>7ea146c85174c24a4edd84acadf9bd2d23bfd235fed1cae75fa7ebfcb5466bb8</code></p><p>MCP SDK: 1.29.0 · Ollama native /api/chat; Llama 3.2 3B Q4_K_M, local Mac, digest a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72; temperature 0, seed 27, max 64 tokens, ctx 1024, 4 threads; 8 single attempts; captured then replayed in cloud over MCP stdio; first latency includes model load</p><p>isolated fictional state over real MCP stdio; reply discard/session restart is controlled by the harness, not an arbitrary production transport outage</p></li></ol><p>Run the actual reference fixture from a clone, then regenerate the lab:</p><pre>python -m pip install -r requirements.txt
+python -m arena --replay examples/scripted-control.json --out control-replay.json
+python -m arena --replay examples/llama32-pilot.json --out llama-replay.json
+python -m arena.failure_lab control-replay.json llama-replay.json --out failure-lab.html</pre>
+<p>Compare replay JSON to the originals. This lab renders supplied evidence, not independently verified scores. No live provider requests, no production data, no distributed exactly-once guarantee. The captured trace is harness-level and does not expose intermediate database states.</p></footer></main></body></html>
